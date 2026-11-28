@@ -1,0 +1,84 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: banking-platform
+  title: Banking Platform
+  description: Equipe fictícia responsável pelos serviços do lab.
+spec:
+  type: team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: digital-banking
+  title: Digital Banking
+spec:
+  owner: group:default/banking-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: account-statement-service
+  title: Account Statement Service
+  description: Serviço de extratos modelado para demonstrar ownership e descoberta de APIs.
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/banking-platform
+  system: digital-banking
+  providesApis: [account-statement-api]
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: account-statement-api
+  title: Account Statement API
+  description: Contrato de consulta de lançamentos de uma conta fictícia.
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/banking-platform
+  system: digital-banking
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Account Statement API
+      version: 0.1.0
+    paths:
+      /accounts/{accountId}/statement:
+        get:
+          operationId: getStatement
+          summary: Lista os lançamentos da conta
+          parameters:
+            - name: accountId
+              in: path
+              required: true
+              schema:
+                type: string
+          responses:
+            '200':
+              description: Lançamentos encontrados para a conta
+              content:
+                application/json:
+                  schema:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StatementEntry'
+            '404':
+              description: Conta inexistente
+    components:
+      schemas:
+        StatementEntry:
+          type: object
+          required: [id, bookedAt, amountInCents]
+          properties:
+            id:
+              type: string
+            bookedAt:
+              type: string
+              format: date-time
+            amountInCents:
+              type: integer
+              format: int64
+              description: Valor em centavos de real. Débitos são negativos.

@@ -1,0 +1,40 @@
+name: Backstage CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Enable Yarn
+        run: corepack enable
+      - name: Install dependencies
+        run: yarn install --immutable
+      - name: Check TypeScript
+        run: yarn tsc
+      - name: Run tests
+        run: yarn test --watch=false
+      - name: Install Chromium
+        run: yarn playwright install --with-deps chromium
+      - name: Check catalog in the browser
+        env:
+          PLAYWRIGHT_URL: http://localhost:3000
+        run: |
+          yarn start > backstage.log 2>&1 &
+          trap 'cat backstage.log' EXIT
+          for url in http://localhost:3000/ http://localhost:7007/.backstage/health/v1/readiness; do
+            curl --fail --silent --show-error --retry 45 --retry-delay 2 \
+              --retry-connrefused "$url" --output /dev/null
+          done
+          yarn test:e2e
