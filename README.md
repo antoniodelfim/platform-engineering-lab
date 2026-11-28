@@ -33,11 +33,13 @@ O catálogo inicial roda com SQLite em memória e arquivos locais. As entidades 
 
 ## Validação
 
-O workflow de [CI](.github/workflows/ci.yml) instala as dependências pelo lockfile, verifica TypeScript e executa os testes do Backstage.
+O workflow de [CI](.github/workflows/ci.yml) instala as dependências pelo lockfile, verifica TypeScript e roda os testes do Backstage. O teste de navegador passa pelo login de convidado e abre o serviço e a API do catálogo.
 
 ```bash
 yarn tsc
 yarn test --watch=false
+yarn playwright install chromium
+yarn test:e2e
 ```
 
 ## Próximos marcos

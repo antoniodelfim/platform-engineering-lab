@@ -37,7 +37,9 @@ test('Guest can discover the statement service and its API', async ({ page }) =>
   });
   await expect(service).toBeVisible();
   await service.click();
-  await expect(page.getByText('Banking Platform', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Banking Platform', exact: true }).first(),
+  ).toBeVisible();
 
   await page.goto('/catalog/default/api/account-statement-api');
   await expect(
